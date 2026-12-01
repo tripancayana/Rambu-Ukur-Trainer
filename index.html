@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Tri Pancayana">
+<title>Latihan Rambu Ukur</title>
+<style>
+:root{--bg:#e9eeea;--panel:#f8faf8;--ink:#1d2b26;--mute:#5b6b64;--line:#c5d0ca;--acc:#d9480f;--ok:#2b7a4b;--bad:#b42318;--lens:#cfd8d3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b18;--panel:#1d2824;--ink:#e6eee9;--mute:#98a8a0;--line:#33443d;--acc:#ff8a4c;--ok:#5fd08a;--bad:#ff7b6e;--lens:#26332e}}
+:root[data-theme="dark"]{--bg:#141b18;--panel:#1d2824;--ink:#e6eee9;--mute:#98a8a0;--line:#33443d;--acc:#ff8a4c;--ok:#5fd08a;--bad:#ff7b6e;--lens:#26332e}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Bahnschrift,"Segoe UI",system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:18px 16px 28px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:.2px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.scope{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.scope svg{width:100%;max-width:min(100%,calc(100vh - 250px));min-width:280px;height:auto;display:block;margin:0 auto}
+.ctl{display:flex;gap:8px;justify-content:center;margin-top:10px}.ctl button{min-width:56px;font-size:1.2rem;padding:6px 12px}
+.zoom{display:flex;align-items:center;gap:8px;margin-top:10px}.zoom input{flex:1;min-width:0}.zoom button{min-width:40px;font-size:1.1rem;padding:4px 10px}#zv{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.cap{font-size:.85rem;color:var(--mute);margin-top:6px}
+form{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.row{display:grid;grid-template-columns:1fr 112px 24px;gap:8px;align-items:center;margin-bottom:8px}
+label{font-weight:600}
+label small{display:block;font-weight:400;color:var(--mute);font-size:.8rem}
+input{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mark{font-weight:700;text-align:center}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+#msg{margin-top:12px;min-height:3.5em;font-weight:600}
+.score{margin-top:12px;color:var(--mute);font-size:.9rem}
+.foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:.85rem;text-align:center}
+.note{margin-top:18px;background:var(--panel);border-left:4px solid var(--acc);padding:10px 14px;border-radius:0 6px 6px 0;font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Latihan Rambu Ukur</h1>
+<p class="sub">Rambu bergerak naik turun. Jeda, baca tiga benang diafragma, lalu hitung BT dan jarak optis.</p>
+<div class="grid">
+  <div class="scope">
+    <svg id="scope" viewBox="0 0 320 320" role="img" aria-label="Pandangan teropong ke rambu ukur"></svg>
+    <div class="ctl"><button type="button" id="play" aria-label="Jalankan">▶</button><button type="button" id="pause" aria-label="Jeda">⏸</button><button type="button" id="stop" aria-label="Berhenti dan soal baru">■</button></div>
+    <div class="zoom"><button type="button" class="alt" id="zout" aria-label="Zoom out">−</button><input type="range" id="zm" min="12" max="48" step="1" value="30" aria-label="Zoom rambu"><button type="button" class="alt" id="zin" aria-label="Zoom in">+</button><span id="zv">1,0×</span></div>
+    <div class="cap">▶ jalan, ⏸ jeda untuk membaca, ■ ganti soal. Zoom mengubah jarak ke rambu. Satu strip = 1 cm, taksir milimeternya.</div>
+  </div>
+  <div>
+    <form id="f" autocomplete="off">
+      <div class="row"><label for="ba">BA<small>benang atas, dalam mm</small></label><input id="ba" inputmode="numeric" placeholder="0000"><span class="mark" id="m-ba"></span></div>
+      <div class="row"><label for="bt">BT<small>benang tengah, dalam mm</small></label><input id="bt" inputmode="numeric" placeholder="0000"><span class="mark" id="m-bt"></span></div>
+      <div class="row"><label for="bb">BB<small>benang bawah, dalam mm</small></label><input id="bb" inputmode="numeric" placeholder="0000"><span class="mark" id="m-bb"></span></div>
+      <div class="row"><label for="bth">BT hitung<small>(BA + BB) / 2, dalam mm</small></label><input id="bth" inputmode="numeric" placeholder="0000"><span class="mark" id="m-bth"></span></div>
+      <div class="row"><label for="jr">Jarak optis<small>100 × (BA − BB), dalam m</small></label><input id="jr" inputmode="numeric" placeholder="00"><span class="mark" id="m-jr"></span></div>
+      <div class="btns">
+        <button type="submit">Periksa</button>
+        <button type="button" class="alt" id="show">Lihat jawaban</button>
+      </div>
+      <div id="msg" role="status" aria-live="polite"></div>
+      <div class="score" id="score">Skor: 0 benar dari 0 soal</div>
+    </form>
+  </div>
+</div>
+<p class="note">Tulis semua pembacaan dalam mm sebagai bilangan bulat tanpa titik, contoh 1650. Jarak dalam meter: selisih BA − BB (dalam mm) dibagi 10. Toleransi: benang ±2 mm, BT hitung ±3 mm, jarak ±0,5 m. Jika BT bacaan berbeda lebih dari 3 mm dari (BA + BB) / 2, hasilnya ditandai kurang teliti.</p>
+<footer class="foot">Developed by: Tri Pancayana</footer>
+</main>
+<script>
+(function(){
+var NS="http://www.w3.org/2000/svg",S=850,CX=160,CY=160,R=150,HW=30;
+var U=125,q={h:2000,D:24},playing=false,dir=1,last=0,done=false,total=0,right=0;
+var svg=document.getElementById("scope"),stf;
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+var TH=[{sky:"#bfe6f5",sun:"#fff3a8",sx:240,sy:70,h1:"#9ed84e",h2:"#5fae2e",gr:"#c6ee63",cl:"#ffffff"},{sky:"#f6c29b",sun:"#ff7a45",sx:70,sy:215,h1:"#9bb04e",h2:"#5d8a3c",gr:"#b4c95e",cl:"#ffe3d2"},{sky:"#1f2c4d",sun:"#f4f1d0",sx:230,sy:60,h1:"#2f6150",h2:"#1f4637",gr:"#2b5b3d",cl:"#3f4e78"}],th=0,bgl=[];
+function hill(p,base,amp,n,ph,fill,speed){
+  var d="M0 320",x;for(x=0;x<=640;x+=8)d+=" L"+x+" "+(base+amp*Math.sin(2*Math.PI*n*x/320+ph)).toFixed(1);
+  d+=" L640 320 Z";
+  var gg=el("g",{},p);el("path",{d:d,fill:fill},gg);bgl.push({g:gg,sp:speed});
+}
+function cloud(gg,x,y,s,c){[[0,0,22],[20,-6,17],[-20,-4,15],[38,2,13]].forEach(function(a){el("ellipse",{cx:x+a[0]*s,cy:y+a[1]*s,rx:a[2]*s*1.2,ry:a[2]*s*0.7,fill:c},gg)})}
+function bgBuild(g){
+  var T=TH[th];bgl=[];
+  el("rect",{x:0,y:0,width:320,height:320,fill:T.sky},g);
+  el("circle",{cx:T.sx,cy:T.sy,r:22,fill:T.sun},g);
+  var cg=el("g",{},g);
+  [[30,60,1],[150,40,0.8],[260,85,1.1]].forEach(function(c){cloud(cg,c[0],c[1],c[2],T.cl);cloud(cg,c[0]+320,c[1],c[2],T.cl)});
+  bgl.push({g:cg,sp:6});
+  hill(g,235,14,2,0,T.h1,14);
+  hill(g,262,12,3,1.7,T.h2,26);
+  el("rect",{x:0,y:292,width:320,height:40,fill:T.gr},g);
+}
+function bgFrame(t){
+  var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  bgl.forEach(function(b){b.g.setAttribute("transform","translate("+(rm?0:-((t/1000*b.sp)%320))+",0)")});
+  requestAnimationFrame(bgFrame);
+}
+function build(){
+  var d=el("defs",{},svg),cp=el("clipPath",{id:"c"},d);el("circle",{cx:CX,cy:CY,r:R},cp);
+  var g=el("g",{"clip-path":"url(#c)"},svg);
+  bgBuild(g);
+  stf=el("g",{},g);
+  el("rect",{x:-HW,y:-3.5*S,width:2*HW,height:3.5*S,fill:"#eef1fb",stroke:"#9aa3b0","stroke-width":1},stf);
+  var EW=18,NW=15,GP=3,CW=EW+GP+NW,SP=6.5,MW=11;
+  function colr(k){return Math.floor(k/100)%2===1?"#d62828":"#111"}
+  for(var k=60;k<350;k++){
+    var d=Math.floor(k/10),L=k%10,even=d%2===0,col=colr(k),y=-(k+1)/100*S,h=S/100+0.5;
+    var e0=even?-CW/2+NW+GP:-CW/2;
+    if(L>=5){
+      el("rect",{x:even?e0+EW-SP:e0,y:y,width:SP,height:h,fill:col},stf);
+      if(L%2===1)el("rect",{x:e0,y:y,width:EW,height:h,fill:col},stf);
+    }else if(L===1||L===3){
+      el("rect",{x:even?e0:e0+EW-MW,y:y,width:MW,height:h,fill:col},stf);
+    }
+    if(L===0){
+      var lc=colr(k-1);
+      el("line",{x1:-CW/2,x2:CW/2,y1:-k/100*S,y2:-k/100*S,stroke:lc,"stroke-width":1},stf);
+      var t=el("text",{x:even?-CW/2:e0+EW+GP,y:-(k+1)/100*S,"font-size":44,"font-weight":400,"font-family":"'Arial Narrow',Arial,sans-serif",fill:col,stroke:col,"stroke-width":0.3,textLength:NW,lengthAdjust:"spacingAndGlyphs"},stf);
+      t.textContent=(d<10?"0":"")+d;
+    }
+  }
+  var u=U;
+  [[CY-u,54],[CY,115],[CY+u,54]].forEach(function(p){el("line",{x1:CX-p[1],x2:CX+p[1],y1:p[0],y2:p[0],stroke:"#8a8a8a","stroke-width":1.4},g)});
+  el("circle",{cx:CX,cy:CY,r:R-3,fill:"none",stroke:"#bbb","stroke-width":2},svg);
+  el("circle",{cx:CX,cy:CY,r:R+2,fill:"none",stroke:"#2e2a26","stroke-width":8},svg);
+  place();
+}
+function zf(){return 200*U/(S*q.D)}
+function place(){var z=zf();stf.setAttribute("transform","translate("+CX+","+(CY+q.h/1000*S*z)+") scale("+z+")");document.getElementById("zv").textContent=fmt(z,2)+"×";document.getElementById("zm").value=60-q.D}
+function setD(D){q.D=Math.max(12,Math.min(48,D));place();clear();setMsg("Zoom diubah, jarak ke rambu ikut berubah. Baca ulang BA, BT, BB.");done=false}
+function frame(t){
+  if(!playing)return;
+  var dt=Math.min(0.05,(t-last)/1000);last=t;
+  q.h+=dir*170*dt;
+  if(q.h>2850){q.h=2850;dir=-1}if(q.h<1150){q.h=1150;dir=1}
+  place();requestAnimationFrame(frame);
+}
+function play(){if(playing)return;playing=true;done=false;last=performance.now();clear();setMsg("Rambu bergerak. Tekan ⏸ saat ingin membaca.");requestAnimationFrame(frame)}
+function pause(){if(!playing)return;playing=false;q.h=Math.round(q.h);place();setMsg("Rambu berhenti. Baca BA, BT, BB lalu isi kolom di bawah.")}
+function stop(){
+  playing=false;q.h=rnd(1200,2800);q.D=rnd(18,38);done=false;th=rnd(0,2);
+  svg.innerHTML="";build();clear();setMsg("Soal baru siap. Tekan ▶ untuk menggerakkan rambu.");
+}
+function clear(){["ba","bt","bb","bth","jr"].forEach(function(i){document.getElementById(i).value="";document.getElementById("m-"+i).textContent=""})}
+function setMsg(t,c){var m=document.getElementById("msg");m.textContent=t;m.className=c||""}
+function num(id){var v=document.getElementById(id).value.trim();return /^\d+$/.test(v)?parseInt(v,10):NaN}
+function mark(id,ok){var m=document.getElementById("m-"+id);m.textContent=ok?"✓":"✗";m.className="mark "+(ok?"ok":"bad")}
+function fmt(x,d){return x.toFixed(d).replace(".",",")}
+function bump(ok){if(!done){done=true;total++;if(ok)right++;document.getElementById("score").textContent="Skor: "+right+" benar dari "+total+" soal"}}
+function check(e){
+  e.preventDefault();
+  if(playing){setMsg("Jeda rambu dulu dengan ⏸ sebelum memeriksa.");return}
+  var ba=num("ba"),bt=num("bt"),bb=num("bb"),bth=num("bth"),jr=num("jr");
+  if([ba,bt,bb,bth,jr].some(isNaN)){setMsg("Isi kelima kolom dengan bilangan bulat tanpa titik. Contoh: 1650 (mm).");return}
+  var T=q.h,A=T+5*q.D,B=T-5*q.D;
+  var r={ba:Math.abs(ba-A)<=2,bt:Math.abs(bt-T)<=2,bb:Math.abs(bb-B)<=2,bth:Math.abs(bth-T)<=3,jr:Math.abs(jr-q.D)<=0.5};
+  var all=true;for(var k in r){mark(k,r[k]);if(!r[k])all=false}
+  var out=all?"Semua benar.":"Ada yang belum tepat. Periksa tanda ✗ dan coba lagi.";
+  if(Math.abs(bt-(ba+bb)/2)>3)out+=" KURANG TELITI: BT bacaan Anda menyimpang dari (BA + BB) / 2.";
+  setMsg(out,all?"ok":"");bump(all);
+}
+function reveal(){
+  if(playing)pause();
+  var T=q.h,A=T+5*q.D,B=T-5*q.D;
+  setMsg("BA = "+A+" mm, BT = "+T+" mm, BB = "+B+" mm. BT hitung = ("+A+" + "+B+") / 2 = "+(A+B)/2+" mm. Jarak = 100 × ("+A+" − "+B+") / 1000 = "+q.D+" m.");bump(false);
+}
+document.getElementById("f").addEventListener("submit",check);
+document.getElementById("show").addEventListener("click",reveal);
+document.getElementById("play").addEventListener("click",play);
+document.getElementById("pause").addEventListener("click",pause);
+document.getElementById("stop").addEventListener("click",stop);
+document.getElementById("zm").addEventListener("input",function(e){setD(60-parseInt(e.target.value,10))});
+document.getElementById("zin").addEventListener("click",function(){setD(q.D-2)});
+document.getElementById("zout").addEventListener("click",function(){setD(q.D+2)});
+stop();
+requestAnimationFrame(bgFrame);
+})();
+</script>
+</body>
+</html>
